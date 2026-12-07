@@ -17,5 +17,6 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m pip install 'numpy<3' 'onnxruntime==1.23.2' 'opencv-python-headless==4.12.0.88'
+      - run: python audit/test_local_event_contract.py
       - run: python audit/check_nanodet_real_image.py
       - run: python audit/compare_person_models.py

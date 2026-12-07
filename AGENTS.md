@@ -101,3 +101,5 @@ Eine Änderung gilt erst als fertig, wenn Code, Tests/Testeinschränkungen, Root
 ## Lizenz- und Herkunftsprüfung (2026-12-07)
 
 Eigene Smartify-App-Icons und Logos wurden laut Eigentümer für Smartify von Claude generiert. Fremdgrafiken, Hintergrundbilder, Medien, Fonts, Bibliotheken und Modellgewichte sind davon ausgenommen und separat zu prüfen. Keine Rechts- oder Markenfreigabe aus der KI-Erstellung allein ableiten. `THIRD_PARTY_NOTICES.md` vor Änderungen am Modell lesen. Keine kommerzielle Kundenverteilung mit ungeklärten YOLO11-Modellrechten. Alternativen nur nach exakter Artefaktlizenz, Hash und CPU-/Erkennungsregression prüfen; keine Änderung an ROI, MQTT, Post-Priorität oder RTSP ohne gezielte Tests.
+
+Für einen Modellwechsel müssen die aktuellen `detect_persons`, `yellow` und `analyze`-Verträge mit annotierten lokalen Daten und bestehendem Modell verglichen werden. `audit/compare_local_events.py` ist nur ein lokales Audit, keine Freigabe. CI-Bildanzahl und Referenzparität ersetzen keine unabhängige Genauigkeitsmessung, Post-Prioritäts-/RTSP-/MQTT-Regressionen, Hardwaremessung und Gewichts-Lizenzklärung. Keine privaten Kamerabilder in Git oder CI laden.
