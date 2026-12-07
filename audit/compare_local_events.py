@@ -22,7 +22,7 @@ import yolox_candidate as yx
 
 
 def load_app_function(name, namespace):
-    app = Path(__file__).resolve().parents[1] / "smartify_person_detection/app.py"
+    app = (Path(__file__).resolve().parent / "baseline_yolo11.py" if name == "detect_persons" else Path(__file__).resolve().parents[1] / "smartify_person_detection/app.py")
     tree = ast.parse(app.read_text(encoding="utf-8"))
     fn = next(node for node in tree.body if isinstance(node, ast.FunctionDef) and node.name == name)
     exec(compile(ast.Module(body=[fn], type_ignores=[]), str(app), "exec"), namespace)

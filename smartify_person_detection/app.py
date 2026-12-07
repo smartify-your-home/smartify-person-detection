@@ -34,7 +34,6 @@ builtins.print = _timestamped_print
 
 import cv2
 import numpy as np
-import onnxruntime as ort
 import paho.mqtt.client as mqtt
 
 
@@ -82,7 +81,7 @@ DISC = g("mqtt_discovery_prefix", "homeassistant")
 BATCH_SIZE = int(g("batch_size", 3))
 TH = float(g("yellow_ratio_threshold", 0.18))
 CONF = float(g("person_confidence", 0.45))
-# YOLO mit niedriger Kandidaten-Schwelle laufen lassen. Die konfigurierte
+# YOLOX mit niedriger Kandidaten-Schwelle laufen lassen. Die konfigurierte
 # CONF bleibt die normale Mindest-Confidence; nur bei deutlich starkem
 # Gelbanteil darf ein Kandidat mit niedrigerer Confidence als Postbote gelten.
 CONF_SCAN = min(CONF, 0.25)
@@ -1183,86 +1182,22 @@ SOUND_POST_COMMAND_TOPIC = f"{PREFIX}/sound/post/set"
 
 
 # ---------------------------------------------------------
-# YOLO (ONNX Runtime statt Ultralytics/PyTorch)
+# YOLOX-S (ONNX Runtime; test branch only)
 # ---------------------------------------------------------
 
-MODEL_PATH = "/app/yolo11n.onnx"
-YOLO_IMGSZ = 640
-YOLO_IOU = 0.7  # entspricht dem Ultralytics-Default
+from yolox_detector import Candidate
 
-print("Lade YOLO11n (ONNX) ...")
-
-_so = ort.SessionOptions()
-_so.intra_op_num_threads = 2
-_so.inter_op_num_threads = 1
-
-session = ort.InferenceSession(
-    MODEL_PATH,
-    sess_options=_so,
-    providers=["CPUExecutionProvider"]
-)
-_input_name = session.get_inputs()[0].name
-
-print("YOLO geladen.")
-
+MODEL_PATH = "/app/yolox-s.onnx"
+YOLOX_IOU = 0.5
+print("Lade YOLOX-S (ONNX) – Testversion ...", flush=True)
+_detector = Candidate(MODEL_PATH)
+print("YOLOX-S geladen.", flush=True)
 
 def detect_persons(img, conf_min):
-    """Personen (COCO-Klasse 0) erkennen.
-
-    Rueckgabe: Liste von (x1, y1, x2, y2, conf) in Koordinaten von img,
-    absteigend nach Confidence sortiert (wie bei Ultralytics).
-    """
-    h, w = img.shape[:2]
-    if h == 0 or w == 0:
-        return []
-
-    # Letterbox auf 640x640, Fuellfarbe 114 wie bei Ultralytics
-    r = min(YOLO_IMGSZ / h, YOLO_IMGSZ / w)
-    nw, nh = int(round(w * r)), int(round(h * r))
-    top = int(round((YOLO_IMGSZ - nh) / 2 - 0.1))
-    left = int(round((YOLO_IMGSZ - nw) / 2 - 0.1))
-
-    canvas = np.full((YOLO_IMGSZ, YOLO_IMGSZ, 3), 114, dtype=np.uint8)
-    canvas[top:top + nh, left:left + nw] = cv2.resize(
-        img, (nw, nh), interpolation=cv2.INTER_LINEAR
-    )
-    blob = (
-        cv2.cvtColor(canvas, cv2.COLOR_BGR2RGB)
-        .transpose(2, 0, 1)[None]
-        .astype(np.float32) / 255.0
-    )
-
-    # Ausgabe (1, 84, 8400): cx, cy, w, h + 80 Klassen-Scores
-    out = session.run(None, {_input_name: blob})[0][0]
-    scores = out[4]
-    keep = scores >= conf_min
-    if not np.any(keep):
-        return []
-
-    cx, cy, bw, bh = out[0][keep], out[1][keep], out[2][keep], out[3][keep]
-    sc = scores[keep]
-
-    x1 = (cx - bw / 2.0 - left) / r
-    y1 = (cy - bh / 2.0 - top) / r
-    bw = bw / r
-    bh = bh / r
-
-    rects = [
-        [float(a), float(b), float(c), float(d)]
-        for a, b, c, d in zip(x1, y1, bw, bh)
-    ]
-    idx = cv2.dnn.NMSBoxes(rects, sc.tolist(), float(conf_min), YOLO_IOU)
-
-    result = []
-    for i in np.array(idx).flatten():
-        bx, by, bww, bhh = rects[int(i)]
-        bx1 = max(0, min(w, int(bx)))
-        by1 = max(0, min(h, int(by)))
-        bx2 = max(0, min(w, int(bx + bww)))
-        by2 = max(0, min(h, int(by + bhh)))
-        result.append((bx1, by1, bx2, by2, float(sc[int(i)])))
-
-    result.sort(key=lambda t: t[4], reverse=True)
+    """Same sorted (x1,y1,x2,y2,confidence) interface as v1.7.0."""
+    started = time.perf_counter()
+    result = _detector.detect_persons(img, conf_min, YOLOX_IOU)
+    print(f"YOLOX-S: {len(result)} Kandidaten, {(time.perf_counter()-started)*1000:.1f} ms", flush=True)
     return result
 
 
@@ -1709,7 +1644,7 @@ def discovery():
         ],
         "name": "Smartify Person Detection",
         "manufacturer": "Smartify Your Home",
-        "model": "YOLO11 Person & Post Detection"
+        "model": "YOLOX-S Person & Post Detection"
     }
 
 
@@ -3422,7 +3357,7 @@ DOOR_UI_HTML = r'''<!doctype html>
 
 <div id="garage2Panel" class="panel" style="display:none"><h3>Vertikale Zusatzmessung – Garagentor 2</h3><div class="row"><label>Name <input id="vertical2Name"></label><label>Entity-ID <input id="vertical2Entity"></label></div><div class="grid"><div><strong class="vertical2FixedTxt">Fest-ROI:</strong> <code id="g2FixedCoords">-</code></div><div><strong class="vertical2MovingTxt">Bewegt-ROI:</strong> <code id="g2MovingCoords">-</code></div><div><strong>Kalibriert:</strong> <span id="g2Calibrated">-</span></div><div><strong>Status:</strong> <span id="g2DoorState">-</span></div><div><strong>Verschiebung:</strong> <span id="g2Shift">-</span></div><div><strong>Kantenabstand:</strong> <span id="g2Gap">-</span></div><div><strong>Kantenqualität:</strong> <span id="g2Quality">-</span></div><div><strong>Kanten-Tracking:</strong> <span id="g2Tracking">-</span></div><div><strong>Letzte Prüfung:</strong> <span id="g2Last">-</span></div></div><div id="g2Error" class="statusline"></div><div class="row"><button id="g2Save" class="secondary">Garage-2-ROI speichern</button><button id="g2Cal">Geschlossen kalibrieren</button><button id="g2Check" class="secondary">Jetzt prüfen</button><button id="g2Edge" class="secondary">Garage-2-Kantenansicht</button></div></div>
 
-<div class="panel"><h3>Personen-/Postboten-Bildbereich</h3><div class="statusline">Nur dieser Bildbereich wird bei den drei Motion-JPEGs an YOLO übergeben. Er ersetzt das bisher fest codierte Fenster 25–75 % / 10–90 %.</div><div><strong class="personTxt">Bildbereich:</strong> <code id="personCoords">-</code></div><div class="row"><button id="personShow" class="secondary">Bildbereich einblenden</button><button id="personSave">Bildbereich speichern</button></div></div>
+<div class="panel"><h3>Personen-/Postboten-Bildbereich</h3><div class="statusline">Nur dieser Bildbereich wird bei den drei Motion-JPEGs an YOLOX übergeben. Er ersetzt das bisher fest codierte Fenster 25–75 % / 10–90 %.</div><div><strong class="personTxt">Bildbereich:</strong> <code id="personCoords">-</code></div><div class="row"><button id="personShow" class="secondary">Bildbereich einblenden</button><button id="personSave">Bildbereich speichern</button></div></div>
 </main><script>(()=>{
 const $=id=>document.getElementById(id),stage=$('stage'),img=$('cam'),msg=$('msg');$('soundSettingsNav').onclick=()=>{const p=window.location.pathname.replace(/\/$/,'');window.location.href=p+'/sound-settings';};const boxes={fixed:$('fixedRoi'),moving:$('movingRoi'),gfixed:$('gFixedRoi'),gmoving:$('gMovingRoi'),g2fixed:$('g2FixedRoi'),g2moving:$('g2MovingRoi'),person:$('personRoi')};
 let rois={fixed:{cx:.714,cy:.5,w:.028,h:.6,angle:0},moving:{cx:.746,cy:.5,w:.028,h:.6,angle:0},gfixed:{cx:.45,cy:.35,w:.55,h:.035,angle:0},gmoving:{cx:.45,cy:.55,w:.55,h:.035,angle:0},g2fixed:{cx:.45,cy:.35,w:.55,h:.035,angle:0},g2moving:{cx:.45,cy:.55,w:.55,h:.035,angle:0},person:{cx:.5,cy:.5,w:.5,h:.8}},drag=null,viewMode='normal',verticalEnabled=false,vertical2Enabled=false,personVisible=false,uiRemaining=0,uiTimer=null;
@@ -4337,7 +4272,7 @@ def analyze(p):
             or q >= TH * STRONG_YELLOW_FACTOR
         ):
             # Ein Postboten-Treffer ist gleichzeitig eine valide Person,
-            # auch wenn die YOLO-Confidence nur ueber CONF_SCAN lag.
+            # auch wenn die YOLOX-Confidence nur ueber CONF_SCAN lag.
             return True, True, q
 
 
@@ -4531,7 +4466,7 @@ print(
 )
 
 print(
-    f"YOLO-Confidence: normal={CONF}, Kandidaten-Scan={CONF_SCAN}, "
+    f"YOLOX-Confidence: normal={CONF}, Kandidaten-Scan={CONF_SCAN}, "
     f"Stark-Gelb-Faktor={STRONG_YELLOW_FACTOR}"
 )
 

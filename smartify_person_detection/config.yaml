@@ -1,11 +1,11 @@
-name: Smartify Person Detection
-version: 1.7.0
+name: Smartify Person Detection (YOLOX TEST)
+version: 1.8.0-beta.1
 slug: smartify_person_detection
-description: Lokale Personen- und Post-Erkennung mit YOLO11, RTSP-Ringpuffer, MQTT Discovery sowie optionaler Tür-/Garagentor-Kantenerkennung.
+description: Lokale Personen- und Post-Erkennung mit YOLOX-S (Testversion), RTSP-Ringpuffer, MQTT Discovery sowie optionaler Tür-/Garagentor-Kantenerkennung.
 arch:
 - amd64
 startup: application
-boot: auto
+boot: manual
 init: false
 ingress: true
 ingress_port: 8099

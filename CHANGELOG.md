@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.8.0-beta.1 – 2026-12-07 – YOLOX-S Praxistest (separater Branch)
+
+- **Testversion:** YOLO11n durch OpenCV Zoo YOLOX-S (ONNX, 35,9 MB, gepinnte SHA-256) ersetzt. Kein Ultralytics-/PyTorch-Export und kein YOLO11-Modell im Testcontainer.
+- **Unverändert:** ROI, Gelbanteil, Post-Priorität, Zustellzeit/Fahrzeugfilter, RTSP, MQTT-IDs, Sounds, Kalibrierung, Mounts und Snapshots; keine Änderung an der Optionsstruktur.
+- **Prüfung:** öffentlicher Bildvergleich YOLOX 10/10 korrekte Bildanzahlen, NanoDet 6/10; keine gleichwertige Erkennungsqualität nachgewiesen. Bestehende Confidence-Werte bleiben Startwerte; Modell-Scores sind nicht direkt vergleichbar. Log zeigt Modell und Dauer je Scan.
+- **Installation/Rollback:** ausschließlich separater Test-Repository-Branch. Vorher HA-App-Backup inklusive Daten bzw. VM-Backup. Separate Supervisor-App-ID: Konfiguration/Kalibrierung wird nicht automatisch übernommen. Bestehende App stoppen und Autostart/Watchdog aus; Test-App erst dann starten, identische MQTT-/Snapshot-Pfade niemals parallel nutzen. Test-App stoppen, Autostart aus, Original 1.7.0 wieder starten. Kein Löschen der Original-App, keine Kundenfreigabe.
+- **Bekannte Einschränkung:** kein Live-HA-Test und keine abschließende Lizenzfreigabe der Modellgewichte oder Runtime; Teststand nicht auf main mergen oder automatisch an Kunden verteilen.
+
 ## 1.7.0 – 2026-11-22 – Optionale Post-Filter (Zustellzeit, Fahrzeug)
 
 - **Neu:** `post_schedule_enabled`, `post_days`, `post_time_start`, `post_time_end`, `post_workday_entity` – Gelb-Treffer nur an Zustelltagen im Zeitfenster (optional nicht an Feiertagen laut Arbeitstag-Sensor) als Post werten.

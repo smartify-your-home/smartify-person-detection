@@ -1,6 +1,8 @@
 # Smartify Person Detection – Dokumentation
 
-Smartify Person Detection ist eine lokale Home-Assistant-App für Personen- und Post-Erkennung mit YOLO11/ONNX, RTSP-Ringpuffer, MQTT Discovery sowie optionaler Tür-/Garagentor-Kantenerkennung.
+> **YOLOX-Teststand 1.8.0-beta.1:** separat vom regulären App-Store-Repository. Test-Repository: `https://github.com/smartify-your-home/smartify-person-detection#test/yolox-1.8.0-beta.1`. Das Original 1.7.0 bleibt auf main. Vor Test ein Backup erstellen, Original-App stoppen und Autostart/Watchdog deaktivieren, Einstellungen in der separaten Test-App übernehmen (keine automatische /data-Migration), erst dann starten. Keine parallelen Instanzen mit denselben MQTT-IDs und Pfaden. Rückkehr: Test-App stoppen und Autostart deaktivieren, Original-App wieder starten. Die Testversion ist nicht für Kunden freigegeben. Keine Aussagen zu gleichwertiger Qualität; Confidence und Gelbanteil anhand realer Aufnahmen prüfen.
+
+Smartify Person Detection ist eine lokale Home-Assistant-App für Personen- und Post-Erkennung mit YOLOX-S/ONNX (Testversion), RTSP-Ringpuffer, MQTT Discovery sowie optionaler Tür-/Garagentor-Kantenerkennung.
 
 ## Konfiguration
 
