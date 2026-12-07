@@ -97,3 +97,9 @@ Eine Änderung gilt erst als fertig, wenn Code, Tests/Testeinschränkungen, Root
 - 1.6.23 synchronisiert Versionsmetadaten, Root-/App-Changelog, Root-/App-README, `DOCS.md` und `RELEASE_NOTES.md`; diese Dokumentationsänderung ist **kein** zusätzlicher Fix an der Personen-/Post-Erkennung.
 - Zuletzt bestätigt: beide App-Verzeichnisse auf `device=2056`, beschreibbar. Nicht als Beleg für einen tatsächlich ersetzten JPG-Snapshot nach dem nächsten Trigger ausgeben.
 - Bei späteren Versionen die Benutzer-Release-Notes **vor** dem Versions-Bump fortführen und separat prüfen, ob GitHub-Tag/Release existieren. Der Supervisor-Updatepfad basiert auf `config.yaml:version`, nicht nur auf dem Docker-Label.
+
+## Lizenz- und Herkunftsprüfung (2026-12-07)
+
+Eigene Smartify-App-Icons und Logos wurden laut Eigentümer für Smartify von Claude generiert. Fremdgrafiken, Hintergrundbilder, Medien, Fonts, Bibliotheken und Modellgewichte sind davon ausgenommen und separat zu prüfen. Keine Rechts- oder Markenfreigabe aus der KI-Erstellung allein ableiten. `THIRD_PARTY_NOTICES.md` vor Änderungen am Modell lesen. Keine kommerzielle Kundenverteilung mit ungeklärten YOLO11-Modellrechten. Alternativen nur nach exakter Artefaktlizenz, Hash und CPU-/Erkennungsregression prüfen; keine Änderung an ROI, MQTT, Post-Priorität oder RTSP ohne gezielte Tests.
+
+Für einen Modellwechsel müssen die aktuellen `detect_persons`, `yellow` und `analyze`-Verträge mit annotierten lokalen Daten und bestehendem Modell verglichen werden. `audit/compare_local_events.py` ist nur ein lokales Audit, keine Freigabe. CI-Bildanzahl und Referenzparität ersetzen keine unabhängige Genauigkeitsmessung, Post-Prioritäts-/RTSP-/MQTT-Regressionen, Hardwaremessung und Gewichts-Lizenzklärung. Keine privaten Kamerabilder in Git oder CI laden.
