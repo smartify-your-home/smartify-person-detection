@@ -1,0 +1,50 @@
+name: Validate YOLOX test add-on
+on:
+  pull_request:
+    paths:
+      - 'smartify_person_detection/**'
+      - 'tests/**'
+      - '.github/workflows/yolox-test-build.yml'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install PyYAML==6.0.2 'numpy<3' 'onnxruntime==1.23.2' 'opencv-python-headless==4.12.0.88'
+      - name: Static contracts and unchanged event logic
+        run: |
+          python -m compileall -q smartify_person_detection audit tests
+          sh -n smartify_person_detection/run.sh
+          python tests/test_post_filters.py
+          python tests/test_rtsp_followup_trigger.py
+          python audit/test_local_event_contract.py
+          python - <<'PY'
+          import json, yaml
+          from pathlib import Path
+          a=Path("smartify_person_detection")
+          c=yaml.safe_load((a/"config.yaml").read_text())
+          assert c["version"]=="1.8.0-beta.1" and c["boot"]=="manual"
+          assert c["slug"]=="smartify_person_detection"
+          assert set(c["options"])==set(c["schema"])
+          assert json.loads(Path("smartify.json").read_text())["distribution"]=="internal"
+          assert (a/"CHANGELOG.md").read_bytes()==Path("CHANGELOG.md").read_bytes()
+          assert "io.hass.version=\""+c["version"]+"\"" in (a/"Dockerfile").read_text()
+          assert not any(x in (a/"Dockerfile").read_text().lower() for x in ("pip install ultralytics","yolo export","copy --from=export"))
+          PY
+      - name: Build actual AMD64 add-on (no push)
+        run: docker build --platform linux/amd64 -t smartify-yolox-test:local smartify_person_detection
+      - name: Test actual container with no network or HA access
+        run: docker run --rm -i --network none --entrypoint python smartify-yolox-test:local - < tests/check_yolox_image.py
+      - name: Create source-only test ZIP
+        run: |
+          git archive --format=zip --output=smartify-person-detection-yolox-test.zip HEAD smartify_person_detection
+      - uses: actions/upload-artifact@v4
+        with:
+          name: smartify-person-detection-yolox-test-source
+          path: smartify-person-detection-yolox-test.zip

@@ -1,25 +1,19 @@
-# Stage 1: YOLO11n nach ONNX exportieren
-FROM python:3.12-slim-bookworm AS export
-ENV PIP_NO_CACHE_DIR=1
-RUN apt-get update && apt-get install -y --no-install-recommends libgl1 libglib2.0-0 \
- && rm -rf /var/lib/apt/lists/*
-RUN pip install --index-url https://download.pytorch.org/whl/cpu torch torchvision \
- && pip install "ultralytics>=8.3,<9" onnx onnxslim
-WORKDIR /export
-RUN yolo export model=yolo11n.pt format=onnx imgsz=640 opset=12 simplify=True
-
-# Stage 2: schlankes Laufzeit-Image
+# Isolated YOLOX-S test build; no Ultralytics/PyTorch export or YOLO11 weights.
 FROM python:3.12-slim-bookworm
 ENV PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1
 RUN apt-get update && apt-get install -y --no-install-recommends libglib2.0-0 ca-certificates \
  && rm -rf /var/lib/apt/lists/*
-RUN pip install onnxruntime "numpy<3" opencv-python-headless "paho-mqtt>=2.1,<3"
+RUN pip install "onnxruntime==1.23.2" "numpy<3" "opencv-python-headless==4.12.0.88" "paho-mqtt>=2.1,<3"
 WORKDIR /app
-COPY --from=export /export/yolo11n.onnx /app/yolo11n.onnx
+COPY fetch_yolox.py /app/fetch_yolox.py
+RUN python /app/fetch_yolox.py
+COPY yolox_detector.py /app/yolox_detector.py
+COPY THIRD_PARTY_NOTICES.md /app/THIRD_PARTY_NOTICES.md
+COPY licenses/ /app/licenses/
 COPY run.sh /run.sh
 RUN chmod +x /run.sh
 COPY rtsp_source.py /app/rtsp_source.py
 COPY app.py /app/app.py
 COPY slideshow_persondetection.html /app/slideshow_persondetection.html
-LABEL io.hass.version="1.7.0" io.hass.type="addon" io.hass.arch="amd64"
+LABEL io.hass.version="1.8.0-beta.1" io.hass.type="addon" io.hass.arch="amd64"
 CMD ["/run.sh"]
