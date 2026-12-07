@@ -30,7 +30,7 @@ def prepare(image):
     return np.ascontiguousarray(blob), (h, w, top, left, nh, nw)
 
 
-def decode(outputs, geometry, threshold=0.45, iou=0.7):
+def decode(outputs, geometry, threshold=0.45, iou=0.6):
     h, w, top, left, nh, nw = geometry
     by_shape = {}
     for value in outputs:
@@ -47,14 +47,16 @@ def decode(outputs, geometry, threshold=0.45, iou=0.7):
     for stride in STRIDES:
         grid = SIZE // stride
         count = grid * grid
-        cls = by_shape[count, 80][:, 0]
-        if not np.isfinite(cls).all() or np.any((cls < 0) | (cls > 1)):
+        all_cls = by_shape[count, 80]
+        if not np.isfinite(all_cls).all() or np.any((all_cls < 0) | (all_cls > 1)):
             raise ValueError("Expected probability scores")
-        keep = np.flatnonzero(cls >= threshold)
+        best = all_cls.max(axis=1)
+        classes = all_cls.argmax(axis=1)
+        keep = np.argsort(best)[::-1][:1000]
+        keep = keep[(classes[keep] == 0) & (best[keep] > threshold)]
+        cls = best
         if not len(keep):
             continue
-        if len(keep) > 1000:
-            keep = keep[np.argsort(cls[keep])[-1000:]]
         logits = by_shape[count, 32][keep].reshape(-1, 4, 8)
         if not np.isfinite(logits).all():
             raise ValueError("Invalid box logits")
@@ -91,8 +93,8 @@ class Candidate:
         self.session = ort.InferenceSession(str(path), sess_options=opt, providers=["CPUExecutionProvider"])
         self.name = self.session.get_inputs()[0].name
 
-    def detect_persons(self, img, conf_min):
+    def detect_persons(self, img, conf_min, iou=0.6):
         if min(img.shape[:2]) <= 0:
             return []
         blob, geo = prepare(img)
-        return decode(self.session.run(None, {self.name:blob}), geo, conf_min)
+        return decode(self.session.run(None, {self.name:blob}), geo, conf_min, iou)

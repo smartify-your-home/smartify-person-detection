@@ -33,6 +33,7 @@ def check_decoder():
     i = (grid//2)*grid+grid//2
     out[0][0,i,0] = .9
     out[0][0,i+1,2] = .99
+    out[0][0,i+1,0] = .80  # a non-person winning class must be excluded
     result = decode(list(reversed(out)),geo)
     assert len(result)==1, result
     x1,y1,x2,y2,score = result[0]
