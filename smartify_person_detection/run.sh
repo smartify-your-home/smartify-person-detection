@@ -106,8 +106,6 @@ fi
 
 echo "[$(date '+%Y-%m-%d %H:%M:%S%z')] [Smartify Person Detection] Starte Add-on ..."
 
-while true; do
-    python3 /app/app.py
-    echo "[$(date '+%Y-%m-%d %H:%M:%S%z')] [Smartify Person Detection] Prozess beendet, starte in 3s neu ..."
-    sleep 3
-done
+# exec keeps PID 1 so supervise.sh receives SIGTERM from the Supervisor and
+# can stop the app cleanly (exit 0 instead of a forced kill).
+exec /app/supervise.sh python3 /app/app.py
