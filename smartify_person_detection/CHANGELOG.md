@@ -8,7 +8,7 @@
 - **Unverändert:** Erkennung, Mount-Schutz, Slideshow, RTSP, MQTT, Snapshots, Sound, Kalibrierung und alle Optionen.
 - **Tests:** Neuer Test `tests/test_supervise_shutdown.py` (SIGTERM, Neustart nach Absturz, PID 1 im eigenen PID-Namespace); er schlägt mit der alten Schleife fehl. `tests/test_post_filters.py` und `tests/test_rtsp_followup_trigger.py` weiterhin grün.
 - **Migration:** keine. Das Image wird beim Update neu gebaut.
-- **Bekannte Einschränkung:** Docker-Build und Stopp in einer laufenden HA-Instanz noch nicht geprüft.
+- **HA-Test:** Auf einer HAOS-18.4-Test-VM (amd64) gebaut, gestartet und gestoppt: Supervisor meldet „gestoppt“, Stopp in unter einer Sekunde. Erkennung mit echter Kamera nicht erneut geprüft.
 
 ## 1.7.0 – 2026-11-22 – Optionale Post-Filter (Zustellzeit, Fahrzeug)
 

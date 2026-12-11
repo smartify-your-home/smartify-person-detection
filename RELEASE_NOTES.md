@@ -10,7 +10,7 @@ Die folgenden Hinweise beschreiben die Änderungen im Quellcode. Ein Eintrag hie
 
 **Aktualisierung:** Home Assistant → Einstellungen → Apps → Smartify Person Detection aktualisieren (Image wird neu gebaut). Keine Konfigurationsänderung nötig.
 
-**Prüfstatus:** `tests/test_supervise_shutdown.py` (inkl. PID 1 im eigenen PID-Namespace), `tests/test_post_filters.py` und `tests/test_rtsp_followup_trigger.py` bestanden; Shell- und Python-Syntax geprüft. Docker-Build und Stopp in einer laufenden HA-Instanz **noch nicht** geprüft.
+**Prüfstatus:** `tests/test_supervise_shutdown.py` (inkl. PID 1 im eigenen PID-Namespace), `tests/test_post_filters.py` und `tests/test_rtsp_followup_trigger.py` bestanden; Shell- und Python-Syntax geprüft. Auf einer HAOS-18.4-Test-VM (amd64) gebaut, gestartet und gestoppt: Supervisor meldet **Gestoppt**. Erkennung mit echter Kamera nicht erneut geprüft.
 
 **Veröffentlichungsstatus:** Versionsangabe im Repository ist kein GitHub-Tag/Release.
 
