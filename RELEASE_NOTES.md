@@ -2,6 +2,18 @@
 
 Die folgenden Hinweise beschreiben die Änderungen im Quellcode. Ein Eintrag hier **beweist nicht**, dass ein GitHub-Tag, GitHub-Release oder ein installiertes Supervisor-Image bereits existiert. Diese Zustände sind vor einer Veröffentlichung separat zu prüfen.
 
+## v1.7.1 – App stoppt sauber (2026-12-11)
+
+**Behoben:** Nach dem Stoppen zeigte Home Assistant die App als „Fehler“ an, und das Stoppen dauerte rund zehn Sekunden. Die App reagiert jetzt auf das Stoppsignal, beendet die Erkennung geordnet und meldet sich als **Gestoppt**.
+
+**Unverändert:** Erkennung, Kalibrierung, Sound-Einstellungen, RTSP, MQTT, Snapshots und alle Optionen.
+
+**Aktualisierung:** Home Assistant → Einstellungen → Apps → Smartify Person Detection aktualisieren (Image wird neu gebaut). Keine Konfigurationsänderung nötig.
+
+**Prüfstatus:** `tests/test_supervise_shutdown.py` (inkl. PID 1 im eigenen PID-Namespace), `tests/test_post_filters.py` und `tests/test_rtsp_followup_trigger.py` bestanden; Shell- und Python-Syntax geprüft. Auf einer HAOS-18.4-Test-VM (amd64) gebaut, gestartet und gestoppt: Supervisor meldet **Gestoppt**. Erkennung mit echter Kamera nicht erneut geprüft.
+
+**Veröffentlichungsstatus:** Versionsangabe im Repository ist kein GitHub-Tag/Release.
+
 ## v1.7.0 – Optionale Post-Filter gegen Fehlalarme (2026-11-22)
 
 **Neu:** Zwei optionale Filter, damit gelb gekleidete Besucher nicht als Post gemeldet werden:

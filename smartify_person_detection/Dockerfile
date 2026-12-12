@@ -17,9 +17,10 @@ RUN pip install onnxruntime "numpy<3" opencv-python-headless "paho-mqtt>=2.1,<3"
 WORKDIR /app
 COPY --from=export /export/yolo11n.onnx /app/yolo11n.onnx
 COPY run.sh /run.sh
-RUN chmod +x /run.sh
+COPY supervise.sh /app/supervise.sh
+RUN chmod +x /run.sh /app/supervise.sh
 COPY rtsp_source.py /app/rtsp_source.py
 COPY app.py /app/app.py
 COPY slideshow_persondetection.html /app/slideshow_persondetection.html
-LABEL io.hass.version="1.7.0" io.hass.type="addon" io.hass.arch="amd64"
+LABEL io.hass.version="1.7.1" io.hass.type="addon" io.hass.arch="amd64"
 CMD ["/run.sh"]
