@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.7.1 – 2026-12-11 – Sauberer Stopp der App
+
+- **Behoben:** Beim Stoppen meldete der Supervisor die App als „Fehler“ statt „Gestoppt“. Ursache: Die Neustart-Schleife lief in `run.sh` als PID 1 ohne Signal-Handler. Das Stoppsignal (SIGTERM) wurde ignoriert, Docker beendete den Container erst nach dem Timeout hart (Exit-Code 137).
+- **Neu:** `supervise.sh` übernimmt die Neustart-Schleife. `run.sh` übergibt nach den unveränderten Mount-Prüfungen per `exec`, damit das Skript PID 1 bleibt. Bei SIGTERM/SIGINT wird das Signal an den Python-Prozess weitergegeben, auf sein Ende gewartet und mit Exit-Code 0 beendet. Ein Absturz des Python-Prozesses führt weiterhin nach 3 s zum Neustart.
+- **Anlass:** SAM-Migration auf der HAOS-Test-VM am 11.12.2026: Die SAM-Vorprüfung verlangt, dass Supervisor die Ziel-App als gestoppt meldet.
+- **Unverändert:** Erkennung, Mount-Schutz, Slideshow, RTSP, MQTT, Snapshots, Sound, Kalibrierung und alle Optionen.
+- **Tests:** Neuer Test `tests/test_supervise_shutdown.py` (SIGTERM, Neustart nach Absturz, PID 1 im eigenen PID-Namespace); er schlägt mit der alten Schleife fehl. `tests/test_post_filters.py` und `tests/test_rtsp_followup_trigger.py` weiterhin grün.
+- **Migration:** keine. Das Image wird beim Update neu gebaut.
+- **HA-Test:** Auf einer HAOS-18.4-Test-VM (amd64) gebaut, gestartet und gestoppt: Supervisor meldet „gestoppt“, Stopp in unter einer Sekunde. Erkennung mit echter Kamera nicht erneut geprüft.
+
 ## 1.7.0 – 2026-11-22 – Optionale Post-Filter (Zustellzeit, Fahrzeug)
 
 - **Neu:** `post_schedule_enabled`, `post_days`, `post_time_start`, `post_time_end`, `post_workday_entity` – Gelb-Treffer nur an Zustelltagen im Zeitfenster (optional nicht an Feiertagen laut Arbeitstag-Sensor) als Post werten.

@@ -139,7 +139,7 @@ Die normale Ingress-Hauptseite bleibt ausschließlich für Kamerabild, Personen-
 
 ## Version
 
-Aktuell: **1.7.0**
+Aktuell: **1.7.1**
 
 
 ### Manuelle MQTT-Resets
