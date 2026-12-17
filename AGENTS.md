@@ -97,3 +97,17 @@ Eine Änderung gilt erst als fertig, wenn Code, Tests/Testeinschränkungen, Root
 - 1.6.23 synchronisiert Versionsmetadaten, Root-/App-Changelog, Root-/App-README, `DOCS.md` und `RELEASE_NOTES.md`; diese Dokumentationsänderung ist **kein** zusätzlicher Fix an der Personen-/Post-Erkennung.
 - Zuletzt bestätigt: beide App-Verzeichnisse auf `device=2056`, beschreibbar. Nicht als Beleg für einen tatsächlich ersetzten JPG-Snapshot nach dem nächsten Trigger ausgeben.
 - Bei späteren Versionen die Benutzer-Release-Notes **vor** dem Versions-Bump fortführen und separat prüfen, ob GitHub-Tag/Release existieren. Der Supervisor-Updatepfad basiert auf `config.yaml:version`, nicht nur auf dem Docker-Label.
+
+## Commit-Autor und KI-Nutzung (verbindlich)
+
+- Alle Commits laufen unter dem gemeinsamen smartify-Konto. Vor dem ersten Commit im Arbeitsordner setzen und mit `git log -1 --format='%an <%ae>'` prüfen:
+
+  ```bash
+  git config user.name "smartify"
+  git config user.email "service@smartify-home.at"
+  ```
+
+- Das gilt auch für KI-Agenten wie Claude. Keine zusätzlichen `Co-authored-by`-Zeilen für KI-Werkzeuge.
+- KI-Werkzeuge werden bei der Entwicklung eingesetzt. Der Commit-Autor sagt nichts darüber aus, wie viel Code mit KI entstanden ist. Auf Nachfrage wird die KI-Nutzung offen angegeben.
+- Bestehende Commits, Tags und Releases nicht umschreiben.
+- **Offen:** Wer Änderungen prüft und freigibt, wird intern noch geklärt. Bis dahin gelten die bisherigen Freigaberegeln des Repos. Keine Prüfung behaupten, die nicht stattgefunden hat.
