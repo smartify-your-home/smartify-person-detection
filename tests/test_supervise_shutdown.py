@@ -105,7 +105,23 @@ class SuperviseShutdownTests(unittest.TestCase):
         proc = self.start((unshare, "--user", "--map-root-user", "--pid", "--fork"))
         self.assertTrue(wait_for(self.started), "Kindprozess startete nicht")
         # Signal the shell that runs as PID 1 inside the namespace, like Docker does.
-        children = Path(f"/proc/{proc.pid}/task/{proc.pid}/children").read_text().split()
+        children_file = Path(f"/proc/{proc.pid}/task/{proc.pid}/children")
+        try:
+            children = children_file.read_text().split()
+        except FileNotFoundError:
+            # Some procfs implementations expose status but not task/children.
+            # Identify the same direct child by PPid; keep the PID-1 signal test.
+            children = []
+            for entry in Path("/proc").iterdir():
+                if not entry.name.isdigit():
+                    continue
+                try:
+                    status = (entry / "status").read_text()
+                except (FileNotFoundError, ProcessLookupError, PermissionError):
+                    continue
+                if any(line.startswith("PPid:") and line.split()[1] == str(proc.pid)
+                       for line in status.splitlines()):
+                    children.append(entry.name)
         self.assertEqual(len(children), 1, children)
         os.kill(int(children[0]), signal.SIGTERM)
         out, _ = proc.communicate(timeout=10)

@@ -10,7 +10,7 @@ Die folgenden Hinweise beschreiben die Änderungen im Quellcode. Ein Eintrag hie
 
 **Aktualisierung:** Über die Home-Assistant-App-Verwaltung aktualisieren, nach Freigabe und Veröffentlichung. Bestehende Sound-Einstellungen, Kalibrierung, MQTT-IDs, RTSP, Zähler und Snapshots bleiben erhalten. Bei Warnung den Mediaplayer unter Sound & Zeit korrigieren.
 
-**Prüfstatus:** 6 neue Sound-Tests, Post- und RTSP-Regressionen, Python-Syntax, Shell-Syntax, YAML/JSON, Config-Schlüssel und Docker-COPY-Kontext bestanden. Drei Shutdown-Tests bestanden; der PID-1-Test kann die benötigte Procfs-Datei in der Testumgebung nicht lesen. Kein vollständiger Docker-Build oder Ende-zu-Ende-Test der neuen Version auf HA.
+**Prüfstatus:** 6 neue Sound-Tests, Post- und RTSP-Regressionen, Python-Syntax, Shell-Syntax, YAML/JSON, Config-Schlüssel und Docker-COPY-Kontext bestanden. Alle vier Shutdown-Tests einschließlich PID-1 bestanden. Der Test verwendet bei fehlender Procfs-children-Datei die gleichwertige PPid-Auswertung; die SIGTERM-Prüfung bleibt erhalten. Kein vollständiger Docker-Build oder Ende-zu-Ende-Test der neuen Version auf HA.
 
 **Veröffentlichungsstatus:** Vorbereitung; noch kein Release.
 
