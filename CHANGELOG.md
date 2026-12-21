@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.7.2 – 2026-12-21 – Mediaplayer-Verfügbarkeit prüfen
+
+- **Behoben:** Die HA-API konnte einen Wiedergabeaufruf trotz nicht existierender Zielentität erfolgreich annehmen. Person Detection prüft vor der Tonanforderung den aktuellen Entitätszustand und meldet fehlende, unbekannte oder nicht verfügbare Player als Fehler.
+- **Neu:** Eine persistente Home-Assistant-Warnmeldung nennt die betroffene Entität. Sie wird beim Speichern/Start mit aktivem Sound und vor der Wiedergabe aktualisiert, bei erfolgreicher Prüfung oder deaktiviertem Ton bei der Konfigurationsprüfung entfernt.
+- **Sound & Zeit:** Fehlende/nicht verfügbare Mediaplayer werden gekennzeichnet. Ein angenommener Wiedergabeauftrag wird nicht mehr als nachgewiesene Audioausgabe ausgegeben.
+- **Unverändert:** Sounddateien, URL-Modus, Sound-Schalter, Zeitfenster, Post-Priorität, RTSP, MQTT, Snapshots und Zähler. Keine Migration und keine automatische Umstellung auf ein anderes Gerät.
+- **Tests:** Neuer Test `tests/test_sound_player.py` (6 Fälle), vorhandene Post- und RTSP-Tests, Python-/Shell-Syntax, YAML/JSON und Docker-COPY-Kontext geprüft. Alle vier Shutdown-Tests einschließlich PID-1 bestanden; der Test ermittelt das direkte Kind bei fehlender Procfs-children-Datei alternativ über PPid in /proc/.../status.
+- **Einschränkung:** Keine laufende HA-Instanz mit der neuen Version oder vollständiger Docker-Build geprüft. Ein erreichbarer Player und ein akzeptierter Serviceaufruf garantieren keine hörbare Ausgabe.
+
 ## 1.7.1 – 2026-12-11 – Sauberer Stopp der App
 
 - **Behoben:** Beim Stoppen meldete der Supervisor die App als „Fehler“ statt „Gestoppt“. Ursache: Die Neustart-Schleife lief in `run.sh` als PID 1 ohne Signal-Handler. Das Stoppsignal (SIGTERM) wurde ignoriert, Docker beendete den Container erst nach dem Timeout hart (Exit-Code 137).
