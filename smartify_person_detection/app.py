@@ -875,6 +875,47 @@ def _dismiss_sound_problem(kind):
         pass
 
 
+def _sound_player_problem(media_player):
+    """Return a diagnostic instead of treating a missing HA target as success."""
+    if not re.fullmatch(r"media_player\.[a-z0-9_]+", media_player):
+        return "Kein gültiger Mediaplayer konfiguriert."
+    try:
+        info = _ha_entity_state(media_player)
+    except Exception as exc:
+        if getattr(exc, "code", None) == 404:
+            return f"Mediaplayer {media_player} existiert nicht mehr."
+        return f"Mediaplayer {media_player} konnte in Home Assistant nicht geprüft werden."
+    state = str(info.get("state", "") or "").strip().lower() if isinstance(info, dict) else ""
+    if not state or state in ("unknown", "unavailable"):
+        return f"Mediaplayer {media_player} ist nicht verfügbar ({state or 'kein Zustand'})."
+    # 'off' is intentional: some players wake up through play_media.
+    return ""
+
+
+def _validate_sound_player(media_player, enabled=True):
+    """One stable HA notification; remove it when resolved or sound is disabled."""
+    problem = _sound_player_problem(media_player) if enabled else ""
+    notification_id = "smartify_person_detection_sound_player_unavailable"
+    if problem:
+        message = problem + " Bitte in Smartify Person Detection unter Sound & Zeit einen erreichbaren Mediaplayer auswählen."
+        print(f"Sound-Warnung: {message}")
+        try:
+            _ha_api_request("/services/persistent_notification/create", payload={
+                "title": "Smartify Person Detection – Mediaplayer nicht verfügbar",
+                "message": message,
+                "notification_id": notification_id,
+            }, timeout=5)
+        except Exception as exc:
+            print(f"Sound-Warnung konnte nicht als HA-Meldung erstellt werden: {type(exc).__name__}")
+    else:
+        try:
+            _ha_api_request("/services/persistent_notification/dismiss",
+                            payload={"notification_id": notification_id}, timeout=5)
+        except Exception:
+            pass
+    return not problem
+
+
 def validate_configured_sounds():
     available = _scan_sound_files()
     with sound_settings_lock:
@@ -882,6 +923,12 @@ def validate_configured_sounds():
             "person": str(sound_settings.get("person_sound", "") or "").strip(),
             "post": str(sound_settings.get("post_sound", "") or "").strip(),
         }
+        player = str(sound_settings.get("media_player", "") or "").strip()
+    with sound_switch_lock:
+        player_enabled = bool(sound_switches.get("master", False)) and any(
+            configured[kind] and sound_switches.get(kind, True) for kind in configured
+        )
+    _validate_sound_player(player, enabled=player_enabled)
     for kind in ("person", "post"):
         value = configured[kind]
         if not value:
@@ -923,6 +970,7 @@ def sound_options_payload():
                 media_players.append({
                     "entity_id": entity_id,
                     "name": str(attrs.get("friendly_name") or entity_id),
+                    "state": str(item.get("state", "") or ""),
                 })
     except Exception as exc:
         print(f"Sound: Mediaplayer-Liste konnte nicht geladen werden: {exc}")
@@ -1039,12 +1087,7 @@ def play_detection_sound(kind, force=False):
             return False
 
     media_player = str(settings.get("media_player", "")).strip()
-    if not media_player:
-        print("Sound: kein Mediaplayer konfiguriert.")
-        return False
-
-    if not media_player.startswith("media_player."):
-        print(f"Sound: ungueltige Mediaplayer-Entity: {media_player}")
+    if not _validate_sound_player(media_player):
         return False
 
     raw_sound = _effective_sound_choice(kind)
@@ -1087,7 +1130,7 @@ def play_detection_sound(kind, force=False):
             payload=payload,
             timeout=10,
         )
-        print(f"Sound: {kind} ueber {media_player} abgespielt: {sound}")
+        print(f"Sound: Wiedergabe fuer {kind} ueber {media_player} angefordert: {sound}")
         return True
     except Exception as exc:
         print(
@@ -3379,8 +3422,8 @@ function setOptions(el,items,value,labelFn){
 async function load(){
   try{
     var d=await jf(ep('sound_options')),s=d.settings||{},w=d.switches||{};
-    setOptions($('player'),d.media_players||[],s.media_player,function(x){return x.name+' · '+x.entity_id;});
-    if(s.media_player && !Array.from($('player').options).some(function(o){return o.value===s.media_player;})){var p=document.createElement('option');p.value=s.media_player;p.textContent=s.media_player+' (konfiguriert)';$('player').appendChild(p);$('player').value=s.media_player;}
+    setOptions($('player'),d.media_players||[],s.media_player,function(x){return x.name+' · '+x.entity_id+(['unavailable','unknown',''].includes(x.state)?' · nicht verfügbar':'');});
+    if(s.media_player && !Array.from($('player').options).some(function(o){return o.value===s.media_player;})){var p=document.createElement('option');p.value=s.media_player;p.textContent=s.media_player+' (konfiguriert, nicht gefunden)';$('player').appendChild(p);$('player').value=s.media_player;}
     setOptions($('personSound'),d.sound_files||[],s.person_sound);
     setOptions($('postSound'),d.sound_files||[],s.post_sound);
     $('ctype').value=s.media_content_type||'audio/mpeg';$('urlMode').value=s.url_mode||'relative';$('baseUrl').value=s.base_url||'';
@@ -3400,7 +3443,7 @@ async function urlTest(kind){
   try{await save();var r=await jf(ep('sound_url_test'),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({kind:kind})});$('msg').className=r.ok?'ok':'bad';$('msg').textContent=(kind==='person'?'Person':'Post')+' URL: '+r.message+' '+(r.url||'');if(r.url&&/^https?:/.test(r.url)){window.open(r.url,'_blank');}}catch(e){$('msg').className='bad';$('msg').textContent='URL-Test fehlgeschlagen: '+e.message;}
 }
 async function play(kind){
-  try{await save();var r=await jf(ep('sound_play_test'),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({kind:kind})});$('msg').className=r.ok?'ok':'bad';$('msg').textContent=r.ok?(kind==='person'?'Person':'Post')+'-Ton wurde über den automatischen Ablauf ausgelöst.':'Ton wurde nicht abgespielt. Grund siehe App-Protokoll.';}catch(e){$('msg').className='bad';$('msg').textContent='Sound-Test fehlgeschlagen: '+e.message;}
+  try{await save();var r=await jf(ep('sound_play_test'),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({kind:kind})});$('msg').className=r.ok?'ok':'bad';$('msg').textContent=r.ok?(kind==='person'?'Person':'Post')+'-Ton wurde über den automatischen Ablauf angefordert. Bitte Ausgabe am Gerät prüfen.':'Ton wurde nicht ausgelöst. Bitte HA-Benachrichtigungen und App-Protokoll prüfen.';}catch(e){$('msg').className='bad';$('msg').textContent='Sound-Test fehlgeschlagen: '+e.message;}
 }
 $('save').onclick=save;$('reload').onclick=load;$('personUrl').onclick=function(){urlTest('person');};$('postUrl').onclick=function(){urlTest('post');};$('personPlay').onclick=function(){play('person');};$('postPlay').onclick=function(){play('post');};load();
 })();

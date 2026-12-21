@@ -81,6 +81,8 @@ Für Person und Post stehen jeweils zwei Tests bereit:
 
 Fehlt bei Extern-Automatik die `external_url`, wird dies ausdrücklich als Fehler gemeldet.
 
+**Mediaplayer-Prüfung (ab 1.7.2):** Beim Start und Speichern der Sound-Einstellungen (wenn Sound für mindestens eine konfigurierte Datei aktiv ist) sowie vor jeder erlaubten Tonwiedergabe wird das Ziel geprüft. Fehlt die Entität, ist sie unbekannt/nicht verfügbar oder lässt sie sich nicht abfragen, erscheint eine persistente Home-Assistant-Warnmeldung (sofern die HA-API erreichbar ist). Ein erneuter erfolgreicher Test oder eine Konfigurationsprüfung mit deaktiviertem Sound entfernt die Warnung. In Sound & Zeit ist der problematische Player gekennzeichnet. Bitte dann eine erreichbare Entity auswählen; ein neuer Player wird nicht automatisch gewählt. Ein akzeptierter Wiedergabeauftrag garantiert noch keine hörbare Audioausgabe.
+
 ## Fehlerbehebung 1.6.13
 
 Ein Einrückungsfehler im neuen Sound-Auswahl-Endpunkt aus 1.6.12 wurde behoben. Die App startet damit wieder korrekt; die Sound-Testseite bleibt unverändert verfügbar.

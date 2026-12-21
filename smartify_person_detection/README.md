@@ -91,7 +91,9 @@ Dort können ohne App-Neustart eingestellt und gespeichert werden:
 
 Die **Extern-Automatik** verwendet gezielt die in Home Assistant konfigurierte `external_url`. Die Seite zeigt `external_url` und `internal_url` an und bietet für Person/Post jeweils einen **URL-Test** und einen **Sound-Test**.
 
-Der Sound-Test nutzt denselben `media_player.play_media`-Ablauf wie die automatische Erkennung; Sound-Schalter und Zeitfenster werden nicht umgangen. Die Einstellungen werden unter `/data/sound_settings.json` persistent gespeichert und überschreiben die Sound-Startwerte aus der normalen Add-on-Konfiguration.
+Der Sound-Test nutzt denselben `media_player.play_media`-Ablauf wie die automatische Erkennung; Sound-Schalter und Zeitfenster werden nicht umgangen.
+
+**Mediaplayer-Prüfung (ab 1.7.2):** Beim Start und Speichern der Sound-Einstellungen (wenn Sound für mindestens eine konfigurierte Datei aktiv ist) sowie vor jeder erlaubten Tonwiedergabe wird das Ziel geprüft. Fehlt die Entität, ist sie unbekannt/nicht verfügbar oder lässt sie sich nicht abfragen, erscheint eine persistente Home-Assistant-Warnmeldung (sofern die HA-API erreichbar ist). Ein erneuter erfolgreicher Test oder eine Konfigurationsprüfung mit deaktiviertem Sound entfernt die Warnung. In Sound & Zeit ist der problematische Player gekennzeichnet. Bitte dann eine erreichbare Entity auswählen; ein neuer Player wird nicht automatisch gewählt. Ein akzeptierter Wiedergabeauftrag garantiert noch keine hörbare Audioausgabe. Die Einstellungen werden unter `/data/sound_settings.json` persistent gespeichert und überschreiben die Sound-Startwerte aus der normalen Add-on-Konfiguration.
 
 ### Sound-Schalter in Home Assistant
 
@@ -139,7 +141,7 @@ Die normale Ingress-Hauptseite bleibt ausschließlich für Kamerabild, Personen-
 
 ## Version
 
-Aktuell: **1.7.1**
+Aktuell: **1.7.2**
 
 
 ### Manuelle MQTT-Resets

@@ -2,6 +2,18 @@
 
 Die folgenden Hinweise beschreiben die Änderungen im Quellcode. Ein Eintrag hier **beweist nicht**, dass ein GitHub-Tag, GitHub-Release oder ein installiertes Supervisor-Image bereits existiert. Diese Zustände sind vor einer Veröffentlichung separat zu prüfen.
 
+## v1.7.2 – Mediaplayer-Verfügbarkeit und korrekte Tonmeldung (2026-12-21)
+
+**Behoben:** Wenn sich eine Browser-Mod-Entität ändert oder nicht verfügbar ist, kann HA die Serviceanfrage trotzdem annehmen. Die App überprüft nun das konkrete Mediaplayer-Ziel vor der Wiedergabe. Bei Fehlern gibt es eine persistente HA-Warnung, keinen falschen Erfolg und keinen Wechsel auf ein anderes Gerät.
+
+**Neu:** Sound & Zeit kennzeichnet fehlende sowie nicht verfügbare Player. Eine erfolgreiche Serviceanfrage wird als Wiedergabeauftrag, nicht als Nachweis eines hörbaren Tons angezeigt. Bei einer erneuten erfolgreichen Prüfung wird die Warnung entfernt.
+
+**Aktualisierung:** Über die Home-Assistant-App-Verwaltung aktualisieren, nach Freigabe und Veröffentlichung. Bestehende Sound-Einstellungen, Kalibrierung, MQTT-IDs, RTSP, Zähler und Snapshots bleiben erhalten. Bei Warnung den Mediaplayer unter Sound & Zeit korrigieren.
+
+**Prüfstatus:** 6 neue Sound-Tests, Post- und RTSP-Regressionen, Python-Syntax, Shell-Syntax, YAML/JSON, Config-Schlüssel und Docker-COPY-Kontext bestanden. Drei Shutdown-Tests bestanden; der PID-1-Test kann die benötigte Procfs-Datei in der Testumgebung nicht lesen. Kein vollständiger Docker-Build oder Ende-zu-Ende-Test der neuen Version auf HA.
+
+**Veröffentlichungsstatus:** Vorbereitung; noch kein Release.
+
 ## v1.7.1 – App stoppt sauber (2026-12-11)
 
 **Behoben:** Nach dem Stoppen zeigte Home Assistant die App als „Fehler“ an, und das Stoppen dauerte rund zehn Sekunden. Die App reagiert jetzt auf das Stoppsignal, beendet die Erkennung geordnet und meldet sich als **Gestoppt**.
